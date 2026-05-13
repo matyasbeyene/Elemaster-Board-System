@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Completed Board</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px;
+        }
+
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        input[type="text"] {
+            padding: 10px;
+            width: 80%;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #e63946;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        button:hover {
+            background-color: #d62828;
+        }
+
+        .message {
+            margin-top: 20px;
+            font-size: 1.1rem;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .success {
+            color: green;
+        }
+        .back-button {
+            position: fixed;
+            bottom: 40px;    /* distance from bottom */
+            left: 40px;      /* distance from left */
+            padding: 15px 20px;
+            background-color: #e63946;
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1000;   /* ensure it stays on top */
+        }
+        .back-button:hover {
+            background-color: rgb(255, 84, 84);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Enter Serial Number You Completed</h2>
+        <form method="POST">
+            <input type="text" name="board_id" placeholder="Enter Board ID" required autofocus>
+            <br>
+            <button type="submit">Complete Board</button>
+        </form>
+
+        {% if message %}
+            <div class="message {{ 'success' if success else 'error' }}">{{ message }}</div>
+        {% endif %}
+    </div>
+    <a href="{{ url_for('home') }}" class="back-button">← Back</a>
+</body>
+</html>

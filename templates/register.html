@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register Signature</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/logging_style.css') }}">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: whitesmoke;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .register-container {
+            background-color: white;
+            padding: 200px;
+            border-radius: 20px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .register-container h2 {
+            margin-bottom: 20px;
+        }
+
+        .register-container input[type="text"] {
+            padding: 10px;
+            width: 100%;
+            font-size: 16px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+        }
+
+        .register-container button {
+            padding: 12px 25px;
+            font-size: 16px;
+            background-color: red;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .register-container button:hover {
+            background-color: rgb(255, 138, 138);
+        }
+        .back-button {
+            position: fixed;
+            bottom: 40px;    /* distance from bottom */
+            left: 40px;      /* distance from left */
+            padding: 15px 20px;
+            background-color: #e63946;
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1000;   /* ensure it stays on top */
+        }
+        .back-button:hover {
+            background-color: rgb(255, 84, 84);
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <h2>Scan your ID Signature</h2>
+        
+        <form method="POST" action="{{ url_for('register') }}">
+            <input type="text" name="signature" placeholder="Your Name" required autofocus>
+            <br>
+            <button type="submit">Next</button>
+            
+        </form>
+        
+    </div>
+    <a href="{{ url_for('home') }}" class="back-button">← Back</a>
+</body>
+</html>

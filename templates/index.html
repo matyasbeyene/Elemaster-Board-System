@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home Page</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <div class="top-bar">
+        <div class="logo-container">
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo">
+        </div>
+        <div class="nav-buttons">
+            <div class="dropdown">
+                <button class="dropbtn">Floor Work</button>
+                <div class="dropdown-content">
+                    <a href="{{ url_for('logging_board_id') }}">Logging</a>
+                    <a href="{{ url_for('retire') }}">Complete</a>
+                    <a href="{{ url_for('work_order_previous') }}">Work Order</a>
+                    <a href="{{ url_for('combine_boards') }}">Combine Boards</a>
+                </div>
+            </div>
+            <div class="dropdown">
+                <button class="dropbtn">  Analytics  </button>
+                <div class="dropdown-content">
+                    <a href="{{ url_for('retrieve_data') }}">Retrieve</a>
+                    <a href="{{ url_for('track_board') }}">DashBoard</a>
+                </div>
+            </div>
+            <div class="dropdown">
+                <button class="dropbtn">Board Life</button>
+                <div class="dropdown-content">
+                    <a href="{{ url_for('active_register') }}">Register</a>
+                    
+                    <a href="{{ url_for('revive') }}">Revive</a>
+                    <a href="{{ url_for('update_board') }}">Update</a>
+                </div>
+            </div>
+            
+        </div>
+        
+    </div>
+
+    <div class="hero-section">
+        
+    </div>
+</body>
+
+</html>

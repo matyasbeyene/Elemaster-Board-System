@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Previous Work Order</title>
+    <style>
+        body {
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .container {
+        background-color: white;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        max-width: 400px;
+        width: 100%;
+        text-align: center;
+    }
+
+    h2 {
+        margin-bottom: 20px;
+        color: #333;
+    }
+
+    input[type="text"] {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 20px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 16px;
+    }
+
+    button {
+        background-color: red;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.2s ease;
+    }
+
+    button:hover {
+        background-color: rgb(255, 76, 76);
+    }
+
+    ul {
+        list-style-type: none;
+        padding: 0;
+        margin-bottom: 20px;
+    }
+
+    ul li {
+        background-color: #eaeaea;
+        margin: 5px 0;
+        padding: 10px;
+        border-radius: 6px;
+    }
+        /* Paste the style snippet here */
+        .error-message {
+            color: red;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .back-button {
+            position: fixed;
+            bottom: 40px;    /* distance from bottom */
+            left: 40px;      /* distance from left */
+            padding: 15px 20px;
+            background-color: #e63946;
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1000;   /* ensure it stays on top */
+        }
+        .back-button:hover {
+            background-color: rgb(255, 84, 84);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Enter Previous Serial Number</h2>
+        
+
+        {% if error %}
+            <div class="error-message">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST">
+            <input type="text" name="previous_board_id" maxlength="20" pattern="[A-Za-z0-9]+" required autofocus placeholder="Serial Number" value="">
+            <button type="submit">Submit</button>
+        </form>
+        {% if success %}
+            <div style="color: green; font-weight: bold; margin-top: 80px;">{{ success }}</div>
+        {% endif %}
+    </div>
+    
+    <a href="{{ url_for('home') }}" class="back-button">← Back</a>
+</body>
+</html>

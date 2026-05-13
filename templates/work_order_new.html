@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>New Work Order</title>
+    <style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: Arial, sans-serif;
+        background-color: #f4f4f4;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .container {
+        background-color: white;
+        padding: 40px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        max-width: 400px;
+        width: 100%;
+        text-align: center;
+    }
+
+    h2 {
+        margin-bottom: 20px;
+        color: #333;
+    }
+
+    input[type="text"] {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 20px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        font-size: 16px;
+    }
+
+    button {
+        background-color: red;
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        transition: background-color 0.2s ease;
+    }
+
+    button:hover {
+        background-color: rgb(255, 168, 168);
+    }
+
+    ul {
+        list-style-type: none;
+        padding: 0;
+        margin-bottom: 20px;
+    }
+
+    ul li {
+        background-color: #eaeaea;
+        margin: 5px 0;
+        padding: 10px;
+        border-radius: 6px;
+    }
+    .back-button {
+        position: fixed;
+        bottom: 40px;    /* distance from bottom */
+        left: 40px;      /* distance from left */
+        padding: 15px 20px;
+        background-color: #e63946;
+        color: white;
+        text-decoration: none;
+        border-radius: 20px;
+        font-weight: bold;
+        cursor: pointer;
+        z-index: 1000;   /* ensure it stays on top */
+    }
+    .back-button:hover {
+        background-color: rgb(255, 91, 91);
+    }
+    
+</style>
+
+</head>
+<body>
+
+    
+    <div class="container">
+
+        
+        {% if existing_board_ids %}
+        <div style="background-color: #e0e0e0; border: 3px solid #a7a7a7; padding: 15px; margin-bottom: 120px; border-radius: 8px;">
+            <h3 style="margin-top: 0;">Serial Numbers for Board: {{ unique_identifier }}</h3>
+            <ul style="list-style-type: none; padding: 0;">
+                {% for board in existing_board_ids %}
+                    <li style="padding: 20px 0; margin-bottom:10px; background-color: rgb(119, 119, 119); color: rgb(255, 255, 255); font-size:x-large">{{ board }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <h2>Enter New Serial Number for Board</h2>
+        <form action="/submit_new_wo" method="POST">
+            <input type="text" name="new_board_id" maxlength="20" pattern="[A-Za-z0-9]+" required autofocus placeholder="Serial Number">
+            <input type="hidden" name="unique_identifier" value="{{ unique_identifier }}">
+            <button type="submit">Submit</button>
+        </form>
+    </div>
+    <a href="{{ url_for('work_order_previous') }}" class="back-button">← Back</a>
+</body>
+</html>

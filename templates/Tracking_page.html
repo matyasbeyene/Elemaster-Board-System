@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Board Tracker</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f6f9ff;
+            color: #333;
+        }
+
+        .container {
+            width: 80%;
+            max-width: 2000px;
+            margin: 10px auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 10px;
+            border: 2px solid #dbe7ff;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .bottom-section {
+            display: flex;
+            justify-content: space-around;
+            gap: 20px;
+            margin-bottom: 10px;
+        }
+
+        .summary-box {
+            flex: 1;
+            min-width: 200px;
+            max-width: 450px;
+            height: 80px;
+            position: relative;
+            padding: 20px;
+            border-radius: 20px;
+            background-color: #ffffff;
+            border: 2px solid #dbe7ff;
+            transition: transform 0.2s;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        .summary-box:hover {
+            transform: scale(1.05);
+        }
+
+        .summary-box p {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 0;
+            color: #333;
+        }
+
+        .summary-box h2 {
+            font-size: 1em;
+            font-weight: normal;
+            margin: 5px 0 0;
+            color: #666;
+        }
+        .summary-box img {
+            width: 20px;       /* Change this to any desired width */
+            height: 20px;      /* Change this to any desired height */
+            object-fit: contain; /* Ensures the image scales nicely */
+            margin-top: 5px;     /* Optional spacing */
+        }
+        #graph-container {
+            width: 100%;
+            max-width: 900px;
+            height: 400px;
+            margin: 0 auto 20px auto;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        input[type="text"] {
+            padding: 10px;
+            width: 80%;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+        }
+        button {
+            padding: 10px 25px;
+            background-color: red;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+
+        button:hover {
+            background-color: rgb(255, 145, 145);
+        }
+
+        .result {
+            margin-top: 20px;
+            font-size: 1.2rem;
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 50px;
+        }
+
+        .back-button {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            padding: 15px 20px;
+            background-color: #e63946;
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        .back-button:hover {
+            background-color: rgb(255, 84, 84);
+        }
+
+        canvas {
+            max-width: 100%;
+        }
+        .change-indicator {
+            text-align: right;
+            font-size: 0.9em;
+            font-weight: bold;
+            min-width: 80px;
+        }
+
+        .up {
+            color: #27ae60;
+        }
+
+        .down {
+            color: #e74c3c;
+        }
+
+        .same {
+            color: #f39c12;
+        }
+        .graph-row {
+            display: flex;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            gap: 10px;
+            height: 45%;
+            margin-bottom:0px;
+        }
+
+        #graph-container {
+            flex: 1;
+            background-color: #ffffff;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            border-radius: 10px;
+            width: 30%;
+            overflow-x: auto; /* allows scrolling if graph overflows */
+            height: 400px
+        }
+
+        #side-box {
+            width: 30%; /* Match width of a summary box */
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+            margin-right:50px;
+            height: 250px;
+        }
+        #side-box h3, #side-box h4 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #2f3e4e;
+        }
+
+        #side-box canvas {
+            display: block;
+            margin: 0 auto 15px auto;
+            max-width: 100%;
+            height: auto;
+        }
+
+        #side-box hr {
+            border: none;
+            border-top: 1px solid #ccc;
+            margin: 20px 0;
+        }
+
+        #side-box p {
+            font-size: 0.95rem;
+            margin: 5px 0;
+            padding-left: 10px;
+            color: #555;
+        }
+
+    </style>
+</head>
+<body>
+    <h1>Track Board Status</h1>
+    <div class = "bottom-section">
+        <div class="summary-box" onclick="showGraph('wip')">
+                <div class="WIP" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <p>{{ wip_count }}</p>
+                        <h2>Boards in W.I.P</h2>
+                        <img src="{{ url_for('static', filename='wip_pic.png') }}" alt="Logo">
+                    </div>
+                    <div class="change-indicator" id="wip-indicator"></div>
+                </div>
+            </div>
+
+            <div class="summary-box" onclick="showGraph('active')">
+                <div class="Active" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <p>{{ active_count }}</p>
+                        <h2>Active Boards</h2>
+                        <img src="{{ url_for('static', filename='active_pic.png') }}" alt="Logo">
+                    </div>
+                    <div class="change-indicator" id="active-indicator"></div>
+                </div>
+            </div>
+
+            <div class="summary-box" onclick="showGraph('bone')">
+                <div class="Bone"style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <p>{{ bone_pile_count }}</p>
+                        <h2>Bone Pile Boards</h2>
+                        <img src="{{ url_for('static', filename='dead_pic.png') }}" alt="Logo">
+                    </div>
+                    <div class="change-indicator" id="bone-indicator"></div>
+                </div>
+            </div>
+            <div class="summary-box">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <p id="completed-count">0</p>
+                    <h2>Boards Completed</h2>
+                </div>
+                <select id="completed-range" onchange="updateCompletedCount()">
+                    <option value="today">Today</option>
+                    <option value="1_week">1 Week</option>
+                    <option value="1_month">1 Month</option>
+                    <option value="3_months">3 Months</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="graph-row">
+        <div id="graph-container">
+            <canvas id="mainGraph" width="800" height="400"></canvas>
+        </div>
+        <div id="side-box">
+
+            <h3>WIP Breakdown</h3>
+            <canvas id="pieChart" width="200" height="200"></canvas>
+
+            <hr style="margin: 20px 0;">
+        </div>
+    </div>
+
+
+    <div class="container">
+        <form method="POST">
+            <h2>Enter Serial Number to Track</h2>
+            <input type="text" name="board_id" placeholder="Enter Board ID to track..." required autofocus>
+            <button type="submit">Track</button>
+        </form>
+
+        {% if board_status_message %}
+        <div class="result">
+            {{ board_status_message }}
+            {% if linked_data %}
+            <div class="result">
+                <h3>Cross-Referenced Data:</h3>
+                <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 20px;">
+                    {% for uid, board_ids in linked_data.items() %}
+                    <div style="border: 2px solid #dbe7ff; padding: 15px; border-radius: 10px; background-color: #f9fbff; width: 280px;">
+                        <h4 style="margin-top: 0; color: #2f80ed; text-align: center;">UID: {{ uid }}</h4>
+                        <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;">
+                            {% for bid in board_ids %}
+                                {% set is_input = (bid|string == input_board|string) %}
+                                {% set bg_color = '#ffe5e5' if is_input else '#e0f2ff' %}
+                                {% set font_weight = 'bold' if is_input else 'normal' %}
+                                <div style="padding: 6px 12px; border-radius: 6px; background-color: lightblue; border: 1px solid #ccc; font-weight: 13;">
+                                    {{ bid }}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if unique_id %}
+        <div class="result">
+            <p><strong>Part UI: </strong> {{ unique_id }}</p>
+            {% if same_batch_boards %}
+            <p><strong>Other Serial Numbers on the Board:</strong> {{ same_batch_boards | join(', ') }}</p>
+            {% else %}
+            <p><em>No other boards found in this batch.</em></p>
+            {% endif %}
+
+            {% if product_number or product_description or client %}
+                <hr style="margin: 20px 0;">
+                <p><strong>Product Number:</strong> {{ product_number if product_number else 'N/A' }}</p>
+                <p><strong>Product Description:</strong> {{ product_description if product_description else 'N/A' }}</p>
+                <p><strong>Client:</strong> {{ client if client else 'N/A' }}</p>
+                {% if different_part_boards %}
+                    <hr style="margin: 20px 0;">
+                    <p><strong>Other Serial Numbers with Different Part Numbers:</strong></p>
+                    <ul>
+                        {% for item in different_part_boards %}
+                            <li>
+                                <strong>{{ item.board_id }}</strong>:
+                                {{ item.product_number }} |
+                                {{ item.product_description }} |
+                                {{ item.client }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+
+            {% endif %}
+        </div>
+        {% endif %}
+
+    </div>
+
+    <a href="{{ url_for('home') }}" class="back-button">← Back</a>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        function updateIndicators() {
+            const changes = chartData.change_percent;  // Assuming this object exists
+
+            const types = ['wip', 'active', 'bone'];
+            for (const type of types) {
+                const el = document.getElementById(`${type}-indicator`);
+                const percent = changes[type];
+                if (percent > 0) {
+                    el.innerHTML = `↑ ${percent}%`;
+                    el.className = 'change-indicator up';
+                } else if (percent < 0) {
+                    el.innerHTML = `↓ ${Math.abs(percent)}%`;
+                    el.className = 'change-indicator down';
+                } else {
+                    el.innerHTML = `→ 0%`;
+                    el.className = 'change-indicator same';
+                }
+            }
+        }
+
+        let chart;
+        let chartData;
+
+        async function fetchData() {
+            const res = await fetch('/tracking_data');
+            chartData = await res.json();
+        }
+
+        function renderChart(type, label, color) {
+            if (chart) chart.destroy();
+
+            const config = {
+                type: 'line',
+                data: {
+                    labels: chartData.dates,
+                    datasets: [{
+                        label: label,
+                        data: chartData[type],
+                        borderColor: color,
+                        fill: false,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        x: { title: { display: true, text: 'Date' }},
+                        y: { title: { display: true, text: 'Count' }, beginAtZero: true }
+                    }
+                }
+            };
+
+            const ctx = document.getElementById('mainGraph').getContext('2d');
+            chart = new Chart(ctx, config);
+        }
+        function renderPieChart(active, bone) {
+            const pieCtx = document.getElementById('pieChart').getContext('2d');
+            new Chart(pieCtx, {
+                type: 'pie',
+                data: {
+                    labels: ['Active Boards', 'Bone Pile Boards'],
+                    datasets: [{
+                        data: [active, bone],
+                        backgroundColor: ['#27ae60', '#eb5757']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+                function showGraph(type) {
+            if (!chartData) return;
+            if (type === 'wip') renderChart('wip', 'Boards in WIP', '#2f80ed');
+            else if (type === 'active') renderChart('active', 'Active Boards', '#27ae60');
+            else if (type === 'bone') renderChart('bone', 'Bone Pile Boards', '#eb5757');
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            await fetchData();
+            showGraph('wip');  // Show WIP by default
+            updateIndicators();
+            renderPieChart(chartData.active.slice(-1)[0], chartData.bone.slice(-1)[0]);
+        });
+        async function updateCompletedCount() {
+            const range = document.getElementById("completed-range").value;
+            const res = await fetch(`/completed_data?range=${range}`);
+            const data = await res.json();
+            document.getElementById("completed-count").innerText = data.count;
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            await updateCompletedCount();  // Load default value
+        });
+
+    </script>
+</body>
+</html>

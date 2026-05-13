@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f6f9ff;
+            color: #333;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 80%;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 10px;
+            border: 2px solid #dbe7ff;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px 0px;
+            font-size: 1rem;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            resize: vertical;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px 60px;
+            font-size: 1rem;
+            background-color: #ff0000;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #ef4949;
+        }
+
+        p {
+            text-align: center;
+            font-size: 1.05rem;
+            margin-top: 20px;
+        }
+
+        p[style*="color: green"] {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        p[style*="color: red"] {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        .back-button {
+            position: fixed;
+            bottom: 40px;    /* distance from bottom */
+            left: 40px;      /* distance from left */
+            padding: 15px 20px;
+            background-color: #e63946;
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1000;   /* ensure it stays on top */
+        }
+        .back-button:hover {
+            background-color: rgb(255, 84, 84);
+        }
+    </style>
+
+
+<head>
+    <meta charset="UTF-8">
+    <title>Combine Boards</title>
+</head>
+<body>
+    <div class="container">
+        <h1>Combine Parts into Board</h1>
+        <form method="POST">
+            <label for="board_ids">Enter Board IDs (comma or newline separated):</label>
+            <textarea name="board_ids" rows="10" placeholder="e.g. 12345678,87654321"></textarea>
+            <button type="submit">Combine</button>
+        </form>
+
+        {% if success_message %}
+            <p style="color: green;">{{ success_message }}</p>
+        {% elif error_message %}
+            <p style="color: red;">{{ error_message }}</p>
+        {% endif %}
+    </div>
+    <a href="{{ url_for('home') }}" class="back-button">← Back</a>
+</body>
+
+</html>

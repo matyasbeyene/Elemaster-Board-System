@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Board ID Logging</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/logging_style.css') }}">
+
+    <style>
+        .back-button {
+            position: fixed;
+            bottom: 40px;    /* distance from bottom */
+            left: 40px;      /* distance from left */
+            padding: 15px 20px;
+            background-color: #e63946;
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1000;   /* ensure it stays on top */
+        }
+
+        .back-button:hover {
+            background-color: #d62839;
+        }
+
+        body {
+            margin: 0;
+            display: flex;
+            font-family: Arial, sans-serif;
+        }
+
+        
+
+    </style>
+</head>
+<body>
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="logo">
+    
+        
+
+        <div class="form-container">
+            <h2>Enter Board ID</h2>
+            <form method="POST">
+                {% if error %}
+                    <p style="color: red; text-align: center; font-weight: bold;">{{ error }}</p>
+                {% endif %}
+                <input type="text" name="board_id" id="board_id_input" maxlength="20" pattern="[A-Za-z0-9]+" placeholder="Integers Only"  required autofocus>
+                <br>
+                <button type="submit">Next</button>
+            </form>
+            
+        </div>
+        <br>
+        <a href="{{ url_for('home') }}" class="back-button">Back to Home</a>
+    
+
+
+    <script>
+        document.querySelector("form").addEventListener("submit", function (e) {
+            const input = document.getElementById("board_id_input").value;
+
+            if (!/^\d+$/.test(input)) {
+                alert("Please enter only integers.");
+                e.preventDefault();
+            }
+        });
+    </script>
+</body>
+</html>

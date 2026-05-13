@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Status Logging</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/logging_style.css') }}">
+
+    <style>
+        h2 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        input[type="text"], input[type="number"] {
+            width: 50%;
+            padding: 12px 14px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        .barcode-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 150px; /* space between barcodes */
+            max-width: 1400px; /* optional: control total width */
+            margin: 10px auto; /* center grid */
+            column-gap: 400px;
+            row-gap: 50px;
+        }
+        .passing {
+            border: 2px solid #83ff8d;      /* Light blue border */
+            border-radius: 10px;            /* Rounded corners */
+            padding: 0px;                  /* Inner spacing */
+            background-color: #ffffff;      /* White background */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);  /* Soft shadow */
+            margin: 0px 0px;              /* Centered with vertical spacing */
+            max-width: 800px;   
+        }
+
+        .barcode-grid img {
+            height: 200px;
+            flex: 0 1 calc(33.33% - 200px); /* 3 per row with gap */
+            object-fit: contain;
+            margin: 0;
+        }
+
+        .barcode-item {
+            text-align: center;
+            margin-bottom: 0px;
+        }
+
+        .barcode-item img {
+            height: 200px;
+            margin-bottom: 0px; /* almost no space between image and label */
+        }
+
+        .barcode-item p {
+            margin: 0;
+            font-size: 16px;
+        }
+        .form-container {
+            background: white;
+            padding: 40px 50px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            max-width: 1400px;
+            width: 400%;
+            height: 80%;
+        }
+    </style>
+</head>
+<body>
+
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="logo">
+
+    <div class="form-container">
+        <h2>Step 5: Enter Status</h2>
+
+        <div class="barcode-grid">
+            <div class= "passing">
+                <div class="barcode-item">
+                    <img src="{{ url_for('generate_barcode', text='0') }}" alt="Pass">
+                    <p>PASS</p>
+                </div>
+            </div>
+            <div class="barcode-item">
+                <img src="{{ url_for('generate_barcode', text='1') }}" alt="Symptom 1">
+                <p>Hard Fail</p>
+            </div>
+            <div class="barcode-item">
+                <img src="{{ url_for('generate_barcode', text='2') }}" alt="Symptom 2">
+                <p>Power Fail</p>
+            </div>
+            <div class="barcode-item">
+                <img src="{{ url_for('generate_barcode', text='3') }}" alt="Symptom 3">
+                <p>Grounding Fail</p>
+            </div>
+            <div class="barcode-item">
+                <img src="{{ url_for('generate_barcode', text='4') }}" alt="Symptom 4">
+                <p>Logic Error</p>
+            </div>
+            <div class="barcode-item">
+                <img src="{{ url_for('generate_barcode', text='5') }}" alt="Symptom 5">
+                <p>Software Error</p>
+            </div>
+        </div>
+
+
+
+        <form method="POST">
+            <input type="text" name="status" placeholder="Enter Status (1-9)" maxlength="1" pattern="\d{1}" inputmode="numeric" pattern="\d*" oninput="this.value = this.value.replace(/[^0-9]/g, '')" required autofocus>
+            <br>
+            <button type="submit">Finish</button>
+        </form>
+
+
+        
+    </div>
+    <script src="{{ url_for('static', filename='js/timeout.js') }}"></script>
+
+</body>
+</html>

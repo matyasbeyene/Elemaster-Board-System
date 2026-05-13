@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Retrieve Results</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/retrieve.css') }}">
+    <style>
+        .filter-form {
+            display: block;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        #input-date input {
+            display: inline-block;
+            margin-right: 10px;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 40px;
+            right: 40px;
+            padding: 15px 20px;
+            background-color: #e63946;
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        .back-button:hover {
+            background-color: #d62839;
+        }
+        
+        .input-row button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #ff8800;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.5s;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h2>SQL Table Results</h2>
+    <a href="{{ url_for('home') }}" class="back-button">Back to Home</a>
+
+    <form class="filter-form" method="GET">
+        <div class="input-row">
+            <input type="text" name="Unique_Identifier" value="{{ request.args.get('Unique_Identifier', '') }}" placeholder="Unique Identifier">
+            <input type="text" name="work_order" value="{{ request.args.get('work_order', '') }}" placeholder="Work Order ">
+            <input type="text" name="station" value="{{ request.args.get('station', '') }}" placeholder="Station">
+            <input type="text" name="test" value="{{ request.args.get('test', '') }}" placeholder="Test">
+            <input type="text" name="signature" value="{{ request.args.get('signature', '') }}" placeholder="Location">
+            <input type="text" name="part_number" value="{{ request.args.get('part_number', '') }}" placeholder="Elemaster Part Number">
+            <input type="text" name="hpu" value="{{ request.args.get('hpu', '') }}" placeholder="Hitachi Part Number">
+
+
+            <div id="input-date">
+                <input type="date" name="start_date" value="{{ request.args.get('start_date', '') }}">
+                <input type="date" name="end_date" value="{{ request.args.get('end_date', '') }}">
+
+
+            </div>
+
+
+        </div>
+        <button type="submit">Update</button>
+        <a href="{{ url_for('retrieve_data') }}?active_toggle=&bonepile_toggle=&completed_toggle=&unique=" style="
+            margin-top: 20px;
+            padding: 10px 20px;
+            background-color: #ff0000;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: background-color 0.5s;">Clear</a>
+
+        
+
+        <div class="input-row">
+            <button type="button" onclick="toggleFilter('filter_active_incoming')" id="btn-filter_active_incoming">Active Incoming</button>
+            <button type="button" onclick="toggleFilter('filter_active_bonepile')" id="btn-filter_active_bonepile">Active Bonepile</button>
+            <button type="button" onclick="toggleFilter('filter_bonepile')" id="btn-filter_bonepile">Bonepile</button>
+            <button type="button" onclick="toggleFilter('filter_inwip')" id="btn-filter_inwip">All In WIP</button>
+            <button type="button" onclick="toggleFilter('filter_outwip')" id="btn-filter_outwip">Complete/Rework</button>
+            <label><input type="checkbox" name="unique" {% if request.args.get('unique') %}checked{% endif %}> One of Each</label>
+        </div>
+
+
+        
+        <input type="hidden" name="filter_active_incoming" id="filter_active_incoming" value="{{ request.args.get('filter_active_incoming', '') }}">
+        <input type="hidden" name="filter_active_bonepile" id="filter_active_bonepile" value="{{ request.args.get('filter_active_bonepile', '') }}">
+        <input type="hidden" name="filter_bonepile" id="filter_bonepile" value="{{ request.args.get('filter_bonepile', '') }}">
+        <input type="hidden" name="filter_inwip" id="filter_inwip" value="{{ request.args.get('filter_inwip', '') }}">
+        <input type="hidden" name="filter_outwip" id="filter_outwip" value="{{ request.args.get('filter_outwip', '') }}">
+
+
+        
+        
+       
+        <p><strong>{{ row_count }}</strong> rows displayed.</p>
+
+        
+
+    </form>
+    <form method="GET" action="{{ url_for('backup_sql') }}">
+        <button type="submit" style="margin-top: 10px; background-color: #007BFF; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">
+            Download SQL Backup
+        </button>
+    
+        <form method="GET" action="{{ url_for('download_excel') }}">
+            {% for key, value in request.args.items() %}
+                <input type="hidden" name="{{ key }}" value="{{ value }}">
+            {% endfor %}
+            <button type="submit" style="margin-top: 10px; background-color: #007BFF; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Download as Excel</button>
+        </form>
+    </form>
+
+<table>
+
+
+
+
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Unique Identifier</th>
+                <th>Elemaster Part Number</th>
+                <th>Hitachi Part Number</th>
+                <th>Serial Number</th>
+                <th>Station</th>
+                <th>Status</th>
+                <th>Location</th>
+                <th>Time</th>
+                <th>Active</th>
+                <th>WIP</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in data %}
+            <tr>
+                <td>{{ row['ID'] }}</td>
+                <td>{{ row['Unique_Identifier'] }}</td>
+                <td>{{ row['EPU'] or 'N/A' }}</td> <!-- Part Number -->
+                <td>{{ row['HPU'] or 'N/A' }}</td>
+                <td>{{ row['Board_ID'] }}</td>
+                <td>{{ row['station'] }}</td>
+                <td>{{ row['Test'] }}</td>
+                <td>{{ row['signature'] }}</td>
+                <td>{{ row['Time'] }}</td>
+                <td>{{ row['Active'] }}</td>
+                <td>{{ row['WIP'] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+
+
+    </table>
+
+<script>
+    function clearFilters() {
+        const inputs = document.querySelectorAll('.filter-form input');
+        inputs.forEach(input => {
+            if (input.type === 'text' || input.type === 'date') {
+                input.value = '';
+            }
+        });
+    }
+
+    
+    function toggleFilter(filterName) {
+        const input = document.getElementById(filterName);
+        const button = document.getElementById('btn-' + filterName);
+
+        if (!input || !button) {
+            console.error("Missing element:", filterName);
+            return;
+        }
+
+        if (input.value === '') {
+            input.value = '1';
+            button.style.backgroundColor = '#007BFF';
+            button.style.color = '#fff';
+        } else {
+            input.value = '';
+            button.style.backgroundColor = '';
+            button.style.color = '';
+        }
+    }
+
+
+    window.onload = function () {
+        ['filter_active_incoming', 'filter_active_bonepile', 'filter_bonepile', 'filter_inwip', 'filter_outwip'].forEach(name => {
+            if (document.getElementById(name).value) {
+                const btn = document.getElementById('btn-' + name);
+                btn.style.backgroundColor = '#007BFF';
+                btn.style.color = '#fff';
+            }
+        });
+    };
+
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const toggleGroups = {
+            wip: ["in_wip", "out_wip"],
+            active: ["active", "bonepile"]
+        };
+
+        function handleExclusiveToggle(group, clickedId) {
+            toggleGroups[group].forEach(id => {
+                if (id !== clickedId) {
+                    document.getElementById(id).checked = false;
+                }
+            });
+        }
+
+        // Attach event listeners
+        toggleGroups.wip.forEach(id => {
+            document.getElementById(id).addEventListener("change", function () {
+                if (this.checked) handleExclusiveToggle("wip", id);
+            });
+        });
+
+        toggleGroups.active.forEach(id => {
+            document.getElementById(id).addEventListener("change", function () {
+                if (this.checked) handleExclusiveToggle("active", id);
+            });
+        });
+    });
+
+    
+</script>
+</body>
+</html>

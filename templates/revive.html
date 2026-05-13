@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Revive Board</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px;
+        }
+
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        input[type="text"] {
+            padding: 10px;
+            width: 80%;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #ff0000;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        button:hover {
+            background-color: #ff8787;
+        }
+
+        .message {
+            margin-top: 20px;
+            font-size: 1.1rem;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .success {
+            color: green;
+        }
+
+        .back-button {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            padding: 15px 20px;
+            background-color: #ff0000;
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        .back-button:hover {
+            background-color: #ffa7a7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Enter Serial Number to Revive</h2>
+        <h3>(This is for RMA's to put them back in the system)</h3>
+        <form method="POST">
+            <input type="text" name="board_id" placeholder="Enter Board ID" required autofocus>
+            <br>
+            <button type="submit">Revive Board</button>
+        </form>
+
+        {% if message %}
+            <div class="message {{ 'success' if success else 'error' }}">{{ message }}</div>
+        {% endif %}
+    </div>
+    <a href="{{ url_for('home') }}" class="back-button">← Back</a>
+</body>
+</html>

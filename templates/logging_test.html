@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Step 4: Test Type</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/logging_style.css') }}">
+    <style>
+        .barcode-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 100px; /* space between barcodes */
+            max-width: 1400px; /* optional: control total width */
+            margin: 10px auto; /* center grid */
+        }
+        .barcode-grid img {
+            height: 200px;
+            flex: 0 1 calc(33.33% - 200px); /* 3 per row with gap */
+            object-fit: contain;
+        }
+        .form-container {
+            background: white;
+            padding: 40px 50px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            max-width: 1400px;
+            width: 500%;
+            height: 70%;
+        }
+    </style>
+</head>
+<body>
+
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="logo">
+
+    <div class="form-container">
+        <h2>Step 4: Select Test Type</h2>
+
+        <div class="barcode-grid">
+            <img src="{{ url_for('generate_barcode', text='Boundary Scan') }}" alt="Test 1">
+            <img src="{{ url_for('generate_barcode', text='Functional Test') }}" alt="Test 2">
+            <img src="{{ url_for('generate_barcode', text='Software Load') }}" alt="Test 3">
+        </div>
+
+        <form method="POST">
+            <input type="text" name="test" placeholder="Enter Test Type" required autofocus>
+            <br><br>
+            <button type="submit">Next</button>
+        </form>
+    </div>
+    <script src="{{ url_for('static', filename='js/timeout.js') }}"></script>
+
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Station ID Logging</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/logging_style.css') }}">
+</head>
+<body>
+
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Logo" class="logo">
+
+    <div class="form-container">
+        <h2>Step 3: Enter Station ID</h2>
+        <form method="POST">
+            <input type="text" name="station" placeholder="Enter Station"  required autofocus>
+            <br>
+            <button type="submit">Next</button>
+        </form>
+    </div>
+    <script src="{{ url_for('static', filename='js/timeout.js') }}"></script>
+
+</body>
+</html>

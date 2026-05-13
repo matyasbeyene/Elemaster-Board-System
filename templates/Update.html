@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Update Board Status</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f1f1f1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 80px;
+            margin: 0;
+        }
+
+        form {
+            background-color: white;
+            padding: 100px 150px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            min-width: 300px;
+            margin-top:50px;
+        }
+
+        input[type="text"] {
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .toggle-buttons {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .toggle-buttons input[type="radio"] {
+            display: none;
+        }
+
+        .toggle-buttons label {
+            padding: 12px 24px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            background-color: #eee;
+            transition: 0.3s;
+        }
+
+        .toggle-buttons input[type="radio"]:checked + label {
+            background-color: #2196F3;
+            color: white;
+            border-color: #1976D2;
+        }
+
+        button[type="submit"] {
+            padding: 10px 24px;
+            background-color: #ff0000;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button[type="submit"]:hover {
+            background-color: #b60000;
+        }
+
+        .message-box {
+            margin-top: 20px;
+            padding: 10px 20px;
+            border-radius: 6px;
+            max-width: 400px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .error {
+            background-color: #ffe6e6;
+            color: #cc0000;
+            border-left: 6px solid red;
+        }
+
+        .success {
+            background-color: #e6ffe6;
+            color: #006600;
+            border-left: 6px solid green;
+        }
+        .back-button {
+            position: fixed;
+            bottom: 40px;    /* distance from bottom */
+            left: 40px;      /* distance from left */
+            padding: 15px 20px;
+            background-color: #e63946;
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1000;   /* ensure it stays on top */
+        }
+        /* Letter button layout */
+        .letter-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        /* Hide native radio buttons */
+        .letter-buttons input[type="radio"] {
+            display: none;
+        }
+
+        /* Style for letter labels */
+        .letter-buttons label {
+            width: 90px;
+            height: 20px;
+            background-color: #eee;
+            color: black;
+            font-weight: bold;
+            font-size: 18px;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            transition: 0.2s;
+        }
+
+        /* Style when selected */
+        .letter-buttons input[type="radio"]:checked + label {
+            background-color: #2196F3;
+            color: white;
+            border-color: #1976D2;
+        }
+        /* Other buttons use same style as letter-buttons */
+        .other-buttons input[type="radio"] {
+            display: none;
+        }
+
+        .other-buttons label {
+            width: 120px;
+            height: 30px;
+            background-color: #eee;
+            color: black;
+            font-weight: bold;
+            font-size: 16px;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            transition: 0.2s;
+        }
+
+        .other-buttons input[type="radio"]:checked + label {
+            background-color: #2196F3;
+            color: white;
+            border-color: #1976D2;
+        }
+        .alert-big {
+            display: block;
+            font-size: 2em;       /* 2x the normal font size */
+            margin-top: 20px;
+            color: #e53935;       /* Bold red */
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+
+    </style>
+</head>
+<script>
+function toggleLocationSection() {
+    const bonepileSelected = document.getElementById('bonepile').checked;
+    const activeSelected = document.getElementById('active').checked;
+    const otherSelected = document.getElementById('other').checked;
+    const locationSection = document.getElementById('location-section');
+    const otherSection = document.getElementById('other-section');
+
+    locationSection.style.display = (bonepileSelected || activeSelected) ? 'flex' : 'none';
+    otherSection.style.display = otherSelected ? 'flex' : 'none';
+
+    const shelfInput = document.getElementById('location_code');
+    const letterRadios = document.querySelectorAll('input[name="location_letter"]');
+    shelfInput.required = (bonepileSelected || activeSelected);
+    letterRadios.forEach(radio => {
+        if (bonepileSelected || activeSelected) {
+            radio.setAttribute('required', 'required');
+        } else {
+            radio.removeAttribute('required');
+        }
+    });
+}
+
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('input[name="action"]').forEach(radio => {
+        radio.addEventListener('change', toggleLocationSection);
+    });
+    toggleLocationSection();
+});
+</script>
+
+
+
+<body>
+    <h1>Update Board Status</h1>
+    <form method="POST">
+        <input type="text" name="board_id" placeholder="Enter serial number" maxlength="20" autofocus required>
+        <h3>Switch To:</h3>
+        <div class="toggle-buttons">
+            
+            <input type="radio" id="active" name="action" value="active">
+            <label for="active">Bonepile Active</label>
+
+            <input type="radio" id="bonepile" name="action" value="bonepile">
+            <label for="bonepile">BonePile</label>
+
+            <input type="radio" id="retire" name="action" value="retire">
+            <label for="retire">Complete</label>
+
+            <input type="radio" id="other" name="action" value="other">
+            <label for="other">Rework</label>
+        </div>
+        <div id="other-section" style="display: none; flex-direction: column; align-items: center; gap: 10px; margin-top: 20px;">
+            <div class="other-buttons" style="display: flex; flex-direction: column; gap: 10px;">
+                {% for opt in ['Janet', 'Jignesh', 'Hitachi', 'Ethen', 'Rework', 'Other'] %}
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <input type="radio" id="other_{{ opt }}" name="other_option" value="{{ opt }}">
+                        <label for="other_{{ opt }}">{{ opt }}</label>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div id="location-section" style="display: none; flex-direction: column; align-items: center; gap: 10px; margin-top: 20px;">
+            <div class="location-container" style="display: flex; align-items: center; gap: 15px;">
+                <input type="text" name="location_code" id="location_code"
+                    placeholder="Shelf ID" maxlength="10" value="" style="width: 100px; padding: 6px; font-size: 14px; text-align: center; border: 2px solid #ccc; border-radius: 6px; height: 50px;">
+
+                <div class="letter-buttons" style="display: flex; flex-direction: column; gap: 5px;">
+                    {% for letter in 'ABCDEFGH' %}
+                        <input type="radio" id="letter_{{ letter }}" name="location_letter" value="{{ letter }}">
+                        <label for="letter_{{ letter }}">{{ letter }}</label>
+                    {% endfor %}
+                </div>
+
+            </div>
+        </div>
+        <button type="submit">Update</button>
+
+        {% if error %}
+            <div class="message-box error">{{ error }}</div>
+        {% elif message %}
+            <div class="message-box success">{{ message|safe }}</div>
+        {% endif %}
+    </form>
+    <a href="{{ url_for('home') }}" class="back-button">← Back</a>
+</body>
+</html>

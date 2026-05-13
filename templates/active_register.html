@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Active Register</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f1f1f1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 100px;
+            margin: 0;
+        }
+
+        .logo {
+            position: absolute;
+            top: 40px;
+            width: 450px;
+            margin-bottom: 300px;
+        }
+
+        form {
+            background-color: white;
+            padding: 100px 150px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            min-width: 300px;
+            margin-bottom: 40px;
+            
+            
+        }
+
+        input[type="text"] {
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            width: 100%;
+            text-align: center;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 16px;
+            background-color: red;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: rgb(255, 112, 112);
+        }
+
+        .log-box {
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            background-color: #e0f7fa;
+            border-left: 6px solid #00796b;
+            border-radius: 6px;
+            font-size: 16px;
+            color: #004d40;
+            text-align: center;
+            max-width: 700px;
+        }
+        .back-button {
+            position: fixed;
+            bottom: 40px;    /* distance from bottom */
+            left: 40px;      /* distance from left */
+            padding: 15px 20px;
+            background-color: #e63946;
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1000;   /* ensure it stays on top */
+        }
+        .back-button:hover {
+            background-color: rgb(255, 84, 84);
+        }
+        button[name="action"][value="clear"]:hover {
+            background-color: #b0b0b0;
+        }
+        button[name="action"][value="finish"] {
+            background-color: #186700;
+        }
+        .back-button {
+            position: fixed;
+            bottom: 40px;    /* distance from bottom */
+            left: 40px;      /* distance from left */
+            padding: 15px 20px;
+            background-color: #e63946;
+            color: white;
+            text-decoration: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1000;   /* ensure it stays on top */
+        }
+        
+        .switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 25px;
+        }
+
+        .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+        }
+
+        .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0; left: 0;
+        right: 0; bottom: 0;
+        background-color: #ccc;
+        transition: .4s;
+        border-radius: 25px;
+        }
+
+        .slider:before {
+        position: absolute;
+        content: "";
+        height: 19px;
+        width: 19px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        transition: .4s;
+        border-radius: 50%;
+        }
+
+        input:checked + .slider {
+        background-color: #2196F3;
+        }
+
+        input:checked + .slider:before {
+        transform: translateX(24px);
+        }
+        /* Container for location section */
+        .location-container {
+            display: flex;
+            align-items: center; /* vertical centering */
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        /* Smaller location input */
+        #location_code {
+            width: 100px;
+            padding: 6px;
+            font-size: 14px;
+            text-align: center;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            height: 50px;  /* match button height */
+        }
+
+        /* Button group vertical column */
+        .letter-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        /* Hide default radio input */
+        .letter-buttons input[type="radio"] {
+            display: none;
+        }
+
+        /* Style for the letter square */
+        .letter-buttons label {
+            width: 90px;
+            height: 20px;
+            background-color: #eee;
+            color: black;
+            font-weight: bold;
+            font-size: 18px;
+            border: 2px solid #ccc;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            transition: 0.2s;
+        }
+
+        /* When selected */
+        .letter-buttons input[type="radio"]:checked + label {
+            background-color: #2196F3;
+            color: white;
+            border-color: #1976D2;
+        }
+
+    </style>
+</head>
+<script>
+function updateToggleState() {
+    const isChecked = document.getElementById('bonepileToggle').checked;
+    document.getElementById('bonepileHidden').value = isChecked ? '1' : '0';
+}
+</script>
+
+
+<body>
+    <img src="{{ url_for('static', filename='logo.png') }}" class="logo" alt="Company Logo">
+    <h2>Scan Board ID</h2>
+   
+    <form method="POST" id="registerForm">
+        {% if error %}
+            <div style="color: red; font-weight: bold;">{{ error }}</div>
+        {% endif %}
+
+        <div class="location-container">
+            <input type="text" name="location_code" id="location_code"
+                placeholder="Shelf ID" maxlength="10"
+                value="{{ location_code or '' }}" >
+
+            <div class="letter-buttons">
+                {% for letter in 'ABCDEFGH' %}
+                    <input type="radio" id="letter_{{ letter }}" name="location_letter" value="{{ letter }}"
+                        {% if location_letter == letter %}checked{% endif %} required>
+                    <label for="letter_{{ letter }}">{{ letter }}</label>
+                {% endfor %}
+            </div>
+        </div>
+
+        <input type="text" id="boardInput" name="board_id" placeholder="Scan Serial Number" maxlength="20" pattern="[A-Za-z0-9]+" title="Only letters and numbers allowed" autofocus>
+
+        <div style="display: flex; gap: 20px;">
+            <button type="submit" name="action" value="add" onclick="return requireInput()">Add SN</button>
+            <button type="submit" name="action" value="finish">Finish</button>
+            <button type="submit" name="action" value="clear" style="background-color: gray;">Clear</button>
+        </div>
+        <!-- Inside <form>, above the buttons -->
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <label class="switch">
+                <input type="checkbox" id="bonepileToggle" name="bonepile" onchange="updateToggleState()" {{ 'checked' if bonepile == '1' else '' }}>
+                <span class="slider"></span>
+            </label>
+            <span>Bone Pile</span>
+            <input type="hidden" id="bonepileHidden" name="bonepile_hidden" value="{{ bonepile }}">
+        </div>
+
+
+    {% if last_logged %}
+        <div class="log-box">
+            {{ last_logged }}
+        </div>
+    {% endif %}
+    {% if scanned %}
+        <div class="log-box">
+            Serial Numbers scanned so far:
+            <ul>
+                {% for bid in scanned %}
+                    <li>{{ bid }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+    <a href="{{ url_for('home') }}" class="back-button">← Back</a>
+
+</body>
+<script>
+    function requireInput() {
+        const input = document.getElementById('boardInput');
+        if (!input.value.trim()) {
+            alert("Please scan a Serial Number before finishing.");
+            return false;  
+        }
+        return true;  
+    }
+</script>
+
+</html>
